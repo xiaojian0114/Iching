@@ -1,0 +1,122 @@
+# 周易64卦学习工具
+
+帮助新手系统学习周易64卦的桌面应用，支持本卦、变卦、错综互卦、白话翻译、铜钱占卜、测验模式等。
+
+## 功能一览
+
+| 模块 | 说明 |
+|------|------|
+| 每日一卦 | 根据日期自动推一卦，附白话卦辞 |
+| 入门引导 | 8步教学：阴阳爻 -> 八卦 -> 64卦结构 -> 卦辞爻辞 -> 变卦原理 -> 占断方法 |
+| 浏览卦象 | 64卦列表，点击进入详解 |
+| 手动排卦 | 手动选6爻+变爻，查看本卦与变卦 |
+| 铜钱占卜 | 三枚铜钱动画抛掷，六次得一卦，传统起卦法 |
+| 测验模式 | 看卦象猜卦名 / 看卦名猜卦象，反向记忆 |
+| 卦象详解 | 卦辞爻辞、结构化解读、白话翻译、错综互卦、经典卜例、联网搜索验证 |
+| 学习进度 | 进度条统计已浏览/已占卜卦数 |
+
+## 技术栈
+
+- **前端**: React 18 + Vite 5 + TypeScript 5
+- **后端**: Python FastAPI + SQLite
+- **桌面打包**: Electron 31 + electron-builder 24
+- **后端打包**: PyInstaller（将 Python 后端打包为独立 exe）
+- **联网搜索**: 后端调用搜索 API 验证卦辞爻辞内容
+
+## 目录结构
+
+```
+iching-app/
+├── backend/                 # Python FastAPI 后端源码
+│   ├── main.py              # API 入口（卦象/占卜/知识库/测验等路由）
+│   ├── database.py          # SQLite 初始化与数据填充
+│   ├── data/
+│   │   ├── hexagrams_data.py # 64卦完整数据（名称/卦辞/爻辞/二进制编码/错综互卦计算）
+│   │   ├── knowledge.py      # 八卦详解/爻位含义/阴阳爻知识/学习步骤
+│   │   └── vernacular.py     # 64卦白话翻译 + 经典卜例
+│   ├── routers/
+│   │   └── search.py         # 联网搜索路由
+│   └── requirements.txt      # fastapi, uvicorn, pydantic
+├── frontend/                # React 前端源码
+│   ├── src/
+│   │   ├── components/       # HexagramDisplay, HexagramDetail, DivinationPanel,
+│   │   │                    # CoinDivination, LearningGuide, DailyHexagram, QuizMode, HexagramList
+│   │   ├── api/index.ts     # API 封装（自动适配开发/打包环境）
+│   │   ├── types.ts         # TypeScript 类型定义
+│   │   ├── styles/global.css # 道教古朴风格全局样式
+│   │   ├── App.tsx          # 主应用（7个Tab）
+│   │   └── main.tsx         # React 入口
+│   ├── vite.config.ts       # Vite 配置（base: './' 适配 Electron file:// 协议）
+│   └── package.json
+├── electron/                # Electron 主进程
+│   ├── main.js              # 主进程（单实例锁/后端启动/窗口管理）
+│   └── preload.js           # 预加载脚本
+├── dist-backend/            # PyInstaller 打包的后端 exe（electron-builder 引用）
+├── dist-electron/           # Electron 打包产物输出目录
+├── start-backend.bat        # 开发用：启动后端
+├── start-frontend.bat       # 开发用：启动前端
+└── package.json             # 根配置（electron:build 脚本）
+```
+
+## 开发模式（Web 端调试）
+
+### 1. 启动后端
+
+```bash
+cd backend
+python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+```
+
+### 2. 启动前端
+
+```bash
+cd frontend
+npm run dev
+```
+
+浏览器打开 http://localhost:5173 即可调试，前端 `/api` 请求自动代理到 `127.0.0.1:8000`。
+
+## 打包成 exe
+
+### 1. 打包后端（PyInstaller）
+
+```bash
+cd backend
+python -m PyInstaller --onefile --name iching-backend ^
+  --add-data "data;data" --add-data "routers;routers" ^
+  --add-data "database.py;." --hidden-import uvicorn.logging ^
+  --hidden-import uvicorn.loops --hidden-import uvicorn.loops.auto ^
+  --hidden-import uvicorn.protocols --hidden-import uvicorn.protocols.http.auto ^
+  --hidden-import uvicorn.protocols.websockets.auto ^
+  --hidden-import uvicorn.lifespan --hidden-import uvicorn.lifespan.on ^
+  --distpath ../dist-backend --workpath ../build-backend ^
+  --specpath . main.py
+```
+
+产物：`dist-backend/iching-backend.exe`（约 42MB，依赖全部内嵌）
+
+### 2. 打包 Electron 安装包
+
+```bash
+npm run electron:build
+```
+
+产物在 `dist-electron/` 下：
+- `周易64卦学习 Setup 1.0.0.exe` — 安装版
+- `周易64卦学习 1.0.0.exe` — 免安装版
+
+## 配色方案
+
+道教古朴风格：
+- 宣纸底色 `#f0e6d2`
+- 朱砂红阳爻 `#c0392b`
+- 墨黑阴爻 `#2b2420`
+- 金色变爻 `#d4a017`
+
+## 作者
+
+18361168407@163.com
+
+## License
+
+MIT

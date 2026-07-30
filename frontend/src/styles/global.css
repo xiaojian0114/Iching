@@ -1,0 +1,2226 @@
+/* ========== 全局变量 - 道教古朴风格 ========== */
+:root {
+  --bg-primary: #f0e6d2;        /* 宣纸色 */
+  --bg-secondary: #e8dcc4;      /* 略深宣纸 */
+  --bg-card: #faf5ea;           /* 卡片浅米色 */
+  --bg-card-hover: #f5edd8;     /* 悬停深一点 */
+  --bg-dark: #2b2420;           /* 墨色 */
+
+  --text-primary: #2b2420;      /* 墨黑 */
+  --text-secondary: #6b5d4f;    /* 棕灰 */
+  --text-muted: #9a8b7a;        /* 浅棕灰 */
+
+  --accent: #b8860b;            /* 金色（暗金） */
+  --accent-bright: #d4a017;     /* 亮金 */
+  --accent-glow: rgba(212, 160, 23, 0.3);
+  --accent-dim: rgba(184, 134, 11, 0.12);
+
+  --vermilion: #c0392b;         /* 朱砂红 - 阳爻 */
+  --vermilion-light: #e74c3c;
+  --vermilion-glow: rgba(192, 57, 43, 0.4);
+
+  --ink: #2b2420;               /* 墨黑 - 阴爻 */
+  --ink-light: #4a3f35;
+  --ink-glow: rgba(43, 36, 32, 0.3);
+
+  --changing: #d4a017;           /* 金色 - 变爻 */
+  --changing-glow: rgba(212, 160, 23, 0.5);
+
+  --border: #c8a96a;            /* 古铜色边框 */
+  --border-light: rgba(184, 134, 11, 0.25);
+  --radius: 10px;
+  --transition: all 0.3s ease;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Songti SC', 'STSong', serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  /* 宣纸纹理感 */
+  background-image:
+    radial-gradient(circle at 20% 50%, rgba(184, 134, 11, 0.06) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(192, 57, 43, 0.04) 0%, transparent 50%),
+    radial-gradient(circle at 50% 80%, rgba(43, 36, 32, 0.03) 0%, transparent 50%);
+}
+
+/* ========== 布局 ========== */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  background: linear-gradient(180deg, var(--bg-secondary) 0%, transparent 100%);
+  padding: 24px 40px 20px;
+  border-bottom: 2px solid var(--border);
+  text-align: center;
+  position: relative;
+}
+
+/* 标题装饰线 */
+.app-header::after {
+  content: "☯";
+  position: absolute;
+  right: 30px;
+  top: 20px;
+  font-size: 28px;
+  color: var(--accent);
+  opacity: 0.4;
+}
+
+.app-header h1 {
+  font-size: 32px;
+  color: var(--bg-dark);
+  letter-spacing: 12px;
+  font-weight: bold;
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+.app-header h1::before,
+.app-header h1::after {
+  content: "❖";
+  color: var(--accent);
+  font-size: 16px;
+  margin: 0 16px;
+  vertical-align: middle;
+  opacity: 0.5;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.tab {
+  padding: 8px 28px;
+  background: transparent;
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: var(--transition);
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+.tab:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.tab.active {
+  background: var(--bg-dark);
+  border-color: var(--bg-dark);
+  color: var(--bg-primary);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.app-main {
+  flex: 1;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+
+.app-footer {
+  text-align: center;
+  padding: 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  border-top: 1px solid var(--border-light);
+}
+
+/* ========== 卦象展示 ========== */
+.hexagram-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  min-width: 200px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  position: relative;
+}
+
+.hexagram-display::before {
+  content: "";
+  position: absolute;
+  top: 6px; left: 6px; right: 6px; bottom: 6px;
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.hexagram-label {
+  font-size: 14px;
+  color: var(--bg-card);
+  padding: 3px 14px;
+  background: var(--bg-dark);
+  border-radius: 4px;
+  font-family: 'Songti SC', 'STSong', serif;
+  letter-spacing: 2px;
+}
+
+.hexagram-name {
+  font-size: 42px;
+  color: var(--vermilion);
+  font-weight: bold;
+  font-family: 'Songti SC', 'STSong', serif;
+  text-shadow: 0 1px 2px rgba(192, 57, 43, 0.2);
+}
+
+.hexagram-pinyin {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.hexagram-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 28px;
+  background: rgba(43, 36, 32, 0.04);
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+}
+
+/* 单个爻 */
+.yao {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 130px;
+  height: 22px;
+}
+
+.yao-line {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 阳爻 - 朱砂红实线 */
+.yang-line {
+  background: linear-gradient(90deg, var(--vermilion), var(--vermilion-light), var(--vermilion));
+  height: 8px;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px var(--vermilion-glow);
+}
+
+/* 阴爻 - 墨黑断线 */
+.yin-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 8px;
+}
+
+.yin-line .yin-half {
+  width: 44%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--ink), var(--ink-light));
+  border-radius: 2px;
+  box-shadow: 0 1px 3px var(--ink-glow);
+}
+
+.yin-line .yin-half.right {
+  background: linear-gradient(90deg, var(--ink-light), var(--ink));
+}
+
+.yin-gap { width: 12%; }
+
+/* 变爻效果 - 金色脉冲 */
+.yao-changing .yang-line {
+  animation: yang-changing 1.5s ease-in-out infinite;
+}
+
+.yao-changing .yin-line .yin-half {
+  animation: yin-changing 1.5s ease-in-out infinite;
+}
+
+@keyframes yang-changing {
+  0%, 100% {
+    background: linear-gradient(90deg, var(--vermilion), var(--vermilion-light), var(--vermilion));
+    box-shadow: 0 1px 3px var(--vermilion-glow);
+  }
+  50% {
+    background: linear-gradient(90deg, var(--changing), var(--accent-bright), var(--changing));
+    box-shadow: 0 0 12px var(--changing-glow);
+    transform: scaleY(1.2);
+  }
+}
+
+@keyframes yin-changing {
+  0%, 100% {
+    background: linear-gradient(90deg, var(--ink), var(--ink-light));
+    box-shadow: 0 1px 3px var(--ink-glow);
+  }
+  50% {
+    background: linear-gradient(90deg, var(--changing), var(--accent-bright));
+    box-shadow: 0 0 12px var(--changing-glow);
+    transform: scaleY(1.2);
+  }
+}
+
+.changing-indicator {
+  position: absolute;
+  right: -100px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--accent);
+  white-space: nowrap;
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+.changing-arrow {
+  font-size: 16px;
+  animation: arrow-bounce 1s infinite;
+  color: var(--changing);
+}
+
+@keyframes arrow-bounce {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+/* 爻线入场动画 */
+.yao-animate {
+  animation: yao-slide-in 0.5s ease-out backwards;
+}
+
+@keyframes yao-slide-in {
+  from { opacity: 0; transform: translateX(-30px) scaleY(0.5); }
+  to { opacity: 1; transform: translateX(0) scaleY(1); }
+}
+
+.hexagram-trigrams {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+/* ========== 卦象详情 ========== */
+.hexagram-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.change-arrow-big {
+  font-size: 36px;
+  color: var(--accent);
+  text-shadow: 0 0 10px var(--accent-glow);
+  font-weight: bold;
+}
+
+.animated-arrow {
+  animation: arrow-pulse 1s ease-in-out infinite;
+}
+
+@keyframes arrow-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.3); opacity: 1; }
+}
+
+.detail-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 26px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  position: relative;
+}
+
+.detail-section h3 {
+  color: var(--bg-dark);
+  font-size: 18px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Songti SC', 'STSong', serif;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.badge {
+  font-size: 12px;
+  padding: 2px 8px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+}
+
+.judgment-text, .image-text {
+  font-size: 17px;
+  line-height: 1.9;
+  color: var(--bg-dark);
+  padding: 14px 16px;
+  background: rgba(184, 134, 11, 0.05);
+  border-radius: 8px;
+  border-left: 4px solid var(--vermilion);
+  font-family: 'Songti SC', 'STSong', serif;
+  letter-spacing: 1px;
+}
+
+.image-text {
+  border-left-color: var(--accent);
+}
+
+/* 爻辞列表 */
+.line-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.line-text-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: var(--transition);
+  border: 1px solid transparent;
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+.line-text-row:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-light);
+}
+
+.line-changing {
+  background: rgba(212, 160, 23, 0.1);
+  border-color: var(--accent) !important;
+  animation: changing-glow 2s ease-in-out infinite;
+}
+
+@keyframes changing-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(212, 160, 23, 0); }
+  50% { box-shadow: 0 0 12px rgba(212, 160, 23, 0.25); }
+}
+
+.line-active {
+  background: var(--accent-dim) !important;
+  border-color: var(--accent) !important;
+}
+
+.line-name {
+  color: var(--vermilion);
+  font-weight: bold;
+  min-width: 44px;
+  font-size: 15px;
+}
+
+.line-content {
+  flex: 1;
+  color: var(--bg-dark);
+  letter-spacing: 0.5px;
+}
+
+.changing-badge {
+  color: var(--bg-card);
+  font-size: 12px;
+  padding: 2px 8px;
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+/* 变卦卡片网格 */
+.changes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.change-card {
+  padding: 14px;
+  background: rgba(43, 36, 32, 0.03);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  transition: var(--transition);
+}
+
+.change-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.change-active {
+  border-color: var(--accent) !important;
+  background: rgba(212, 160, 23, 0.1);
+  box-shadow: 0 0 10px rgba(212, 160, 23, 0.2);
+}
+
+.change-line-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+.change-name {
+  font-size: 22px;
+  color: var(--vermilion);
+  margin: 4px 0;
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+.change-judgment {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 搜索结果 */
+.search-result-item {
+  padding: 14px;
+  margin-top: 8px;
+  background: rgba(184, 134, 11, 0.04);
+  border-radius: 8px;
+  border-left: 3px solid var(--accent);
+}
+
+.search-result-item h4 {
+  color: var(--bg-dark);
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.search-result-item p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.search-result-item a {
+  color: var(--vermilion);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.search-result-item a:hover { text-decoration: underline; }
+
+.searching { color: var(--text-secondary); }
+
+.search-btn {
+  margin-top: 10px;
+  padding: 7px 18px;
+  background: var(--bg-dark);
+  border: none;
+  color: var(--bg-primary);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: var(--transition);
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+.search-btn:hover {
+  background: var(--vermilion);
+  transform: translateY(-1px);
+}
+
+/* ========== 卦象列表 ========== */
+.hexagram-list { display: flex; flex-direction: column; gap: 16px; }
+
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.list-header h2 {
+  color: var(--bg-dark);
+  font-family: 'Songti SC', 'STSong', serif;
+  letter-spacing: 2px;
+}
+
+.search-input {
+  padding: 9px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 14px;
+  width: 260px;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--vermilion);
+  box-shadow: 0 0 5px var(--vermilion-glow);
+}
+
+.list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.list-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.list-card:hover {
+  border-color: var(--vermilion);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(192, 57, 43, 0.12);
+}
+
+.list-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.list-card-name {
+  color: var(--bg-dark);
+  font-size: 15px;
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+.list-card-pinyin {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* mini卦象 */
+.mini-hexagram {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 32px;
+}
+
+.mini-yao { height: 5px; display: flex; align-items: center; }
+
+.mini-yang .mini-line {
+  width: 100%; height: 4px;
+  background: var(--vermilion);
+  border-radius: 1px;
+}
+
+.mini-yin .mini-line {
+  display: flex; justify-content: space-between; width: 100%;
+}
+
+.mini-yin .mini-line .mini-half {
+  width: 44%; height: 4px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+/* ========== 占卜面板 ========== */
+.divination-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.divine-controls {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.divine-controls h2 {
+  color: var(--bg-dark);
+  margin-bottom: 8px;
+  font-family: 'Songti SC', 'STSong', serif;
+  letter-spacing: 2px;
+}
+
+.divine-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 20px 0;
+  align-items: center;
+}
+
+.divine-line-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.line-label-tag {
+  color: var(--text-secondary);
+  font-size: 14px;
+  min-width: 50px;
+  text-align: right;
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+.divine-yao {
+  width: 130px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: var(--transition);
+}
+
+.divine-yao:hover { background: rgba(192, 57, 43, 0.08); }
+
+.divine-yao.changing { background: rgba(212, 160, 23, 0.12); }
+
+.divine-yao-line {
+  width: 100%; height: 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.divine-yao-line.yang {
+  background: linear-gradient(90deg, var(--vermilion), var(--vermilion-light), var(--vermilion));
+  border-radius: 2px;
+  box-shadow: 0 1px 3px var(--vermilion-glow);
+}
+
+.divine-yao-line.yin {
+  justify-content: space-between;
+}
+
+.divine-yao-line.yin .yin-half {
+  width: 44%; height: 100%;
+  background: linear-gradient(90deg, var(--ink), var(--ink-light));
+  border-radius: 2px;
+  box-shadow: 0 1px 3px var(--ink-glow);
+}
+
+.changing-btn {
+  padding: 5px 12px;
+  background: transparent;
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  min-width: 60px;
+  transition: var(--transition);
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+.changing-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.changing-btn.active {
+  background: var(--accent);
+  color: var(--bg-primary);
+  border-color: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.divine-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  justify-content: center;
+}
+
+.btn-primary {
+  padding: 10px 30px;
+  background: var(--vermilion);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: bold;
+  transition: var(--transition);
+  font-family: 'Songti SC', 'STSong', serif;
+  letter-spacing: 2px;
+}
+
+.btn-primary:hover {
+  background: var(--vermilion-light);
+  box-shadow: 0 3px 10px var(--vermilion-glow);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-secondary {
+  padding: 10px 22px;
+  background: transparent;
+  border: 1px solid var(--bg-dark);
+  color: var(--bg-dark);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: var(--transition);
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+.btn-secondary:hover {
+  background: var(--bg-dark);
+  color: var(--bg-primary);
+}
+
+.error { color: var(--vermilion); text-align: center; }
+.loading { color: var(--text-secondary); text-align: center; padding: 40px; }
+.empty-state { text-align: center; padding: 60px; }
+.empty-state h2 {
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+/* 结果区 */
+.divine-result {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.result-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  padding: 24px;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.changed-detail {
+  border-top: 2px dashed var(--accent);
+  padding-top: 24px;
+}
+
+.changed-detail h3 {
+  color: var(--accent);
+  margin-bottom: 16px;
+  font-family: 'Songti SC', 'STSong', serif;
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 768px) {
+  .app-header h1 { font-size: 22px; letter-spacing: 6px; }
+  .app-header h1::before, .app-header h1::after { margin: 0 8px; }
+  .app-header::after { display: none; }
+  .app-main { padding: 16px; }
+  .detail-top { gap: 16px; }
+  .changes-grid { grid-template-columns: 1fr; }
+  .list-grid { grid-template-columns: 1fr 1fr; }
+  .changing-indicator { right: -80px; font-size: 10px; }
+  .search-input { width: 100%; }
+  .list-header { flex-direction: column; gap: 10px; }
+}
+
+/* ========== 学习引导面板 ========== */
+.learning-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.step-nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.step-dot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: var(--transition);
+  min-width: 80px;
+  border: 1px solid transparent;
+}
+
+.step-dot:hover { background: var(--accent-dim); }
+.step-dot.active {
+  background: var(--bg-dark);
+  border-color: var(--bg-dark);
+}
+.step-dot.active .step-num,
+.step-dot.active .step-title-mini { color: var(--bg-primary); }
+.step-dot.done .step-num { color: var(--accent); }
+
+.step-num {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--text-secondary);
+  font-family: 'Songti SC', serif;
+}
+
+.step-title-mini {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-family: 'Songti SC', serif;
+}
+
+.step-content {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.step-header {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.step-badge {
+  display: inline-block;
+  font-size: 12px;
+  padding: 2px 10px;
+  background: var(--vermilion);
+  color: #fff;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  font-family: 'Songti SC', serif;
+}
+
+.step-header h2 {
+  font-size: 24px;
+  color: var(--bg-dark);
+  font-family: 'Songti SC', serif;
+  letter-spacing: 2px;
+}
+
+.step-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.step-body { margin-bottom: 24px; }
+
+.step-text {
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--bg-dark);
+  margin-bottom: 12px;
+  font-family: 'Songti SC', serif;
+}
+
+.step-tips {
+  padding: 12px 16px;
+  background: rgba(184, 134, 11, 0.08);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-family: 'Songti SC', serif;
+}
+
+.step-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+}
+
+.step-progress {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-family: 'Songti SC', serif;
+}
+
+/* ========== 阴阳爻展示 ========== */
+.yinyang-display {
+  display: flex;
+  gap: 20px;
+  margin: 16px 0;
+}
+
+.yinyang-card {
+  flex: 1;
+  padding: 24px;
+  border-radius: var(--radius);
+  text-align: center;
+  border: 1px solid var(--border-light);
+}
+
+.yang-card {
+  background: linear-gradient(135deg, rgba(192,57,43,0.06), rgba(231,76,60,0.03));
+  border-color: var(--vermilion);
+}
+
+.yin-card {
+  background: linear-gradient(135deg, rgba(43,36,32,0.06), rgba(74,63,53,0.03));
+  border-color: var(--ink);
+}
+
+.yinyang-symbol {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.yang-symbol { color: var(--vermilion); }
+.yin-symbol { color: var(--ink); }
+
+.yinyang-card h3 {
+  font-size: 20px;
+  margin-bottom: 8px;
+  font-family: 'Songti SC', serif;
+}
+
+.yinyang-card p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 4px;
+}
+
+.yinyang-nature {
+  font-size: 13px;
+  color: var(--accent);
+  font-family: 'Songti SC', serif;
+}
+
+.yinyang-relation {
+  padding: 16px;
+  background: rgba(184,134,11,0.05);
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+}
+
+.yinyang-relation h4 {
+  color: var(--accent);
+  font-size: 15px;
+  margin-bottom: 6px;
+  font-family: 'Songti SC', serif;
+}
+
+.yinyang-relation p {
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.7;
+  font-family: 'Songti SC', serif;
+}
+
+/* ========== 八卦详解卡片 ========== */
+.trigrams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.trigram-detail-card {
+  padding: 18px;
+  background: rgba(43,36,32,0.03);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  text-align: center;
+  transition: var(--transition);
+}
+
+.trigram-detail-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+.trigram-symbol-big {
+  font-size: 40px;
+  color: var(--vermilion);
+  margin-bottom: 6px;
+}
+
+.trigram-detail-card h3 {
+  font-size: 18px;
+  color: var(--bg-dark);
+  margin-bottom: 6px;
+  font-family: 'Songti SC', serif;
+}
+
+.trigram-attr {
+  color: var(--accent);
+  font-size: 13px;
+  margin-bottom: 4px;
+  font-family: 'Songti SC', serif;
+}
+
+.trigram-info {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+
+.trigram-desc {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.5;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-light);
+  font-family: 'Songti SC', serif;
+}
+
+/* ========== 六爻结构演示 ========== */
+.hex-structure-demo {
+  display: flex;
+  gap: 30px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.structure-hexagram {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  background: rgba(43,36,32,0.03);
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+}
+
+.structure-line {
+  font-family: monospace;
+  font-size: 15px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--bg-dark);
+}
+
+.structure-line span {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-left: 8px;
+  font-family: 'Songti SC', serif;
+}
+
+.structure-line.upper { background: rgba(192,57,43,0.05); }
+.structure-line.lower { background: rgba(43,36,32,0.05); }
+
+.structure-explain {
+  flex: 1;
+  min-width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.explain-block {
+  padding: 12px 16px;
+  background: rgba(184,134,11,0.05);
+  border-radius: 6px;
+  border-left: 3px solid var(--accent);
+}
+
+.explain-block h4 {
+  color: var(--bg-dark);
+  font-size: 15px;
+  margin-bottom: 4px;
+  font-family: 'Songti SC', serif;
+}
+
+.explain-block p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  font-family: 'Songti SC', serif;
+}
+
+/* ========== 卦辞关键词卡片 ========== */
+.keywords-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.keyword-card {
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  text-align: center;
+}
+
+.keyword-吉 { background: rgba(192,57,43,0.05); border-color: var(--vermilion); }
+.keyword-凶 { background: rgba(43,36,32,0.08); border-color: var(--ink); }
+.keyword-警告 { background: rgba(212,160,23,0.08); border-color: var(--accent); }
+
+.keyword-word {
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--bg-dark);
+  font-family: 'Songti SC', serif;
+}
+
+.keyword-level {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin: 4px 0;
+  background: var(--bg-dark);
+  color: var(--bg-primary);
+}
+
+.keyword-凶 .keyword-level { background: var(--ink); }
+.keyword-警告 .keyword-level { background: var(--accent); }
+
+.keyword-meaning {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  font-family: 'Songti SC', serif;
+}
+
+.keyword-note {
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: rgba(212,160,23,0.08);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+}
+
+.keyword-note p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-family: 'Songti SC', serif;
+}
+
+/* ========== 爻位含义 ========== */
+.line-positions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.line-pos-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: rgba(43,36,32,0.03);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+}
+
+.pos-key {
+  border-color: var(--accent);
+  background: rgba(212,160,23,0.08);
+}
+
+.pos-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 120px;
+}
+
+.pos-name {
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--vermilion);
+  font-family: 'Songti SC', serif;
+}
+
+.pos-level {
+  font-size: 11px;
+  padding: 1px 6px;
+  background: var(--bg-dark);
+  color: var(--bg-primary);
+  border-radius: 4px;
+}
+
+.pos-tag {
+  font-size: 11px;
+  padding: 1px 6px;
+  background: var(--accent);
+  color: var(--bg-primary);
+  border-radius: 4px;
+}
+
+.pos-meaning {
+  flex: 1;
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.6;
+  font-family: 'Songti SC', serif;
+}
+
+/* ========== 变卦演示 ========== */
+.changing-demo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.changing-demo-hex {
+  text-align: center;
+  padding: 20px;
+  background: rgba(43,36,32,0.03);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+}
+
+.demo-hex-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  font-family: 'Songti SC', serif;
+}
+
+.demo-hex-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.demo-yao {
+  font-family: monospace;
+  font-size: 16px;
+  color: var(--bg-dark);
+  padding: 2px 8px;
+}
+
+.demo-yao.yang { color: var(--vermilion); }
+.demo-yao.yin { color: var(--ink); }
+.demo-yao.changing {
+  color: var(--accent);
+  animation: changing-glow 2s ease-in-out infinite;
+}
+
+.demo-hex-name {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--accent);
+  font-family: 'Songti SC', serif;
+}
+
+.changing-arrow {
+  font-size: 32px;
+  color: var(--accent);
+  font-weight: bold;
+}
+
+.changing-explain {
+  padding: 16px;
+  background: rgba(184,134,11,0.05);
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+}
+
+.changing-explain h4 {
+  color: var(--bg-dark);
+  font-size: 16px;
+  margin-bottom: 8px;
+  font-family: 'Songti SC', serif;
+}
+
+.changing-explain p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 6px;
+  font-family: 'Songti SC', serif;
+}
+
+/* ========== 大象传示例 ========== */
+.section-intro {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  font-family: 'Songti SC', serif;
+}
+
+.image-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.image-example-card {
+  padding: 16px;
+  background: rgba(43,36,32,0.03);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  transition: var(--transition);
+}
+
+.image-example-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.image-example-hex {
+  font-size: 18px;
+  color: var(--vermilion);
+  font-weight: bold;
+  margin-bottom: 6px;
+  font-family: 'Songti SC', serif;
+}
+
+.image-example-text {
+  font-size: 15px;
+  color: var(--bg-dark);
+  line-height: 1.6;
+  margin-bottom: 6px;
+  font-family: 'Songti SC', serif;
+  padding: 8px;
+  background: rgba(192,57,43,0.04);
+  border-radius: 4px;
+  border-left: 3px solid var(--vermilion);
+}
+
+.image-example-explain {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  font-family: 'Songti SC', serif;
+}
+
+/* ========== 占断规则 ========== */
+.rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.rule-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: rgba(43,36,32,0.03);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  transition: var(--transition);
+}
+
+.rule-card:hover {
+  border-color: var(--accent);
+  background: rgba(212,160,23,0.05);
+}
+
+.rule-count {
+  min-width: 100px;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--vermilion);
+  font-family: 'Songti SC', serif;
+}
+
+.rule-main {
+  min-width: 200px;
+  font-size: 14px;
+  color: var(--bg-dark);
+  font-weight: bold;
+  font-family: 'Songti SC', serif;
+}
+
+.rule-detail {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-family: 'Songti SC', serif;
+}
+
+.rules-note {
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: rgba(192,57,43,0.06);
+  border-left: 4px solid var(--vermilion);
+  border-radius: 6px;
+}
+
+.rules-note p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-family: 'Songti SC', serif;
+}
+
+/* ========== 解读面板 ========== */
+.interpret-panel {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.interpret-summary {
+  padding: 16px;
+  background: rgba(192,57,43,0.05);
+  border-left: 4px solid var(--vermilion);
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--bg-dark);
+  font-family: 'Songti SC', serif;
+}
+
+.interpret-sub h4 {
+  color: var(--bg-dark);
+  font-size: 16px;
+  margin-bottom: 10px;
+  font-family: 'Songti SC', serif;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.trigram-pair {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.trigram-pair-item {
+  flex: 1;
+  min-width: 200px;
+  padding: 14px;
+  background: rgba(43,36,32,0.03);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+}
+
+.trigram-pair-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.trigram-pair-name {
+  font-size: 18px;
+  color: var(--vermilion);
+  font-weight: bold;
+  font-family: 'Songti SC', serif;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.trigram-pair-item p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 4px;
+  font-family: 'Songti SC', serif;
+}
+
+.trigram-pair-info {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.interpret-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.interpret-keyword {
+  padding: 4px 12px;
+  background: rgba(184,134,11,0.08);
+  border: 1px solid var(--accent);
+  border-radius: 16px;
+  font-size: 13px;
+  color: var(--bg-dark);
+  font-family: 'Songti SC', serif;
+}
+
+.lines-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.line-analysis-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(43,36,32,0.02);
+  border: 1px solid transparent;
+}
+
+.row-excellent {
+  background: rgba(212,160,23,0.1);
+  border-color: var(--accent);
+}
+
+.la-name {
+  min-width: 50px;
+  font-weight: bold;
+  color: var(--vermilion);
+  font-size: 14px;
+  font-family: 'Songti SC', serif;
+}
+
+.la-pos {
+  min-width: 60px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.la-note {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-family: 'Songti SC', serif;
+}
+
+.note-good {
+  color: var(--accent);
+  font-weight: bold;
+}
+
+.step-cta {
+  margin-top: 20px;
+  padding: 16px;
+  text-align: center;
+  background: rgba(192,57,43,0.06);
+  border-radius: 8px;
+}
+
+.step-cta p {
+  font-size: 15px;
+  color: var(--vermilion);
+  font-family: 'Songti SC', serif;
+}
+
+.sub-section { margin-top: 20px; }
+
+/* ========== 学习引导响应式 ========== */
+@media (max-width: 768px) {
+  .yinyang-display { flex-direction: column; }
+  .trigrams-grid { grid-template-columns: 1fr; }
+  .hex-structure-demo { flex-direction: column; }
+  .keywords-grid { grid-template-columns: 1fr 1fr; }
+  .image-examples { grid-template-columns: 1fr; }
+  .trigram-pair { flex-direction: column; }
+  .rule-card { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .rule-count, .rule-main { min-width: auto; }
+}
+
+/* ========== 铜钱占卜 ========== */
+.coin-divination {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.coin-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.coin-panel h2 {
+  color: var(--bg-dark);
+  font-family: 'Songti SC', serif;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.coin-area {
+  display: flex;
+  justify-content: center;
+  padding: 30px 0;
+}
+
+.coins {
+  display: flex;
+  gap: 20px;
+}
+
+.coin {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--accent);
+  background: radial-gradient(circle at 30% 30%, #f5e6c8, #d4a017);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  transition: transform 0.3s;
+}
+
+.coin.heads {
+  border-color: var(--vermilion);
+  background: radial-gradient(circle at 30% 30%, #fce8d5, #c0392b);
+}
+
+.coin.tails {
+  border-color: var(--ink);
+  background: radial-gradient(circle at 30% 30%, #e8e0d5, #8a7a6a);
+}
+
+.coins.throwing .coin {
+  animation: coin-flip 0.8s ease-in-out;
+}
+
+@keyframes coin-flip {
+  0% { transform: rotateY(0) translateY(0); }
+  50% { transform: rotateY(720deg) translateY(-40px); }
+  100% { transform: rotateY(1080deg) translateY(0); }
+}
+
+.coin-face {
+  font-size: 24px;
+  font-weight: bold;
+  color: #fff;
+  font-family: 'Songti SC', serif;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+/* 正在构建的卦象 */
+.building-hexagram {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.building-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  font-family: 'Songti SC', serif;
+}
+
+.building-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.building-yao {
+  font-family: monospace;
+  font-size: 18px;
+  color: var(--text-muted);
+  padding: 4px 16px;
+  min-width: 200px;
+  text-align: center;
+  position: relative;
+}
+
+.building-yao.empty { opacity: 0.3; }
+
+.building-yao.yang,
+.building-yao.changing-yang {
+  color: var(--vermilion);
+}
+
+.building-yao.yin,
+.building-yao.changing-yin {
+  color: var(--ink);
+}
+
+.building-yao.changing-yang,
+.building-yao.changing-yin {
+  animation: changing-glow 2s ease-in-out infinite;
+}
+
+.changing-mark {
+  font-size: 12px;
+  color: var(--accent);
+  font-family: 'Songti SC', serif;
+}
+
+.yao-throw-label {
+  position: absolute;
+  right: -30px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: 'Songti SC', serif;
+}
+
+.coin-actions {
+  text-align: center;
+  padding: 16px 0;
+}
+
+.coin-result {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ========== 每日一卦 ========== */
+.daily-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.daily-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.daily-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.daily-header h2 {
+  color: var(--bg-dark);
+  font-family: 'Songti SC', serif;
+  letter-spacing: 2px;
+}
+
+.daily-date {
+  font-size: 14px;
+  color: var(--text-secondary);
+  padding: 4px 12px;
+  background: var(--accent-dim);
+  border-radius: 6px;
+}
+
+.daily-content {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.daily-vernacular {
+  width: 100%;
+  padding: 16px;
+  background: rgba(192,57,43,0.04);
+  border-left: 4px solid var(--vermilion);
+  border-radius: 8px;
+}
+
+.daily-vernacular h4 {
+  color: var(--vermilion);
+  font-size: 14px;
+  margin-bottom: 6px;
+  font-family: 'Songti SC', serif;
+}
+
+.daily-vernacular p {
+  font-size: 15px;
+  color: var(--bg-dark);
+  line-height: 1.7;
+  font-family: 'Songti SC', serif;
+}
+
+/* 学习进度 */
+.progress-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.progress-card h2 {
+  color: var(--bg-dark);
+  font-family: 'Songti SC', serif;
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+}
+
+.progress-bar-container {
+  position: relative;
+  height: 30px;
+  background: rgba(43,36,32,0.08);
+  border-radius: 15px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--vermilion), var(--accent));
+  border-radius: 15px;
+  transition: width 0.8s ease;
+  box-shadow: 0 0 10px var(--vermilion-glow);
+}
+
+.progress-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--bg-dark);
+  font-family: 'Songti SC', serif;
+}
+
+.progress-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 12px;
+  background: rgba(43,36,32,0.03);
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+}
+
+.stat-num {
+  display: block;
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--vermilion);
+  font-family: 'Songti SC', serif;
+}
+
+.stat-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* ========== 测验模式 ========== */
+.quiz-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.quiz-header {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 28px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.quiz-header h2 {
+  color: var(--bg-dark);
+  font-family: 'Songti SC', serif;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.quiz-mode-switch {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.quiz-score {
+  font-size: 16px;
+  color: var(--accent);
+  font-weight: bold;
+  font-family: 'Songti SC', serif;
+}
+
+.quiz-question {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  text-align: center;
+}
+
+.quiz-prompt {
+  font-size: 18px;
+  color: var(--bg-dark);
+  margin-bottom: 20px;
+  font-family: 'Songti SC', serif;
+}
+
+.quiz-display {
+  margin-bottom: 24px;
+}
+
+.quiz-mini-hex {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 24px;
+  background: rgba(43,36,32,0.04);
+  border-radius: 8px;
+}
+
+.quiz-mini-yao {
+  font-family: monospace;
+  font-size: 20px;
+}
+
+.quiz-mini-yao.yang { color: var(--vermilion); }
+.quiz-mini-yao.yin { color: var(--ink); }
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.quiz-option {
+  padding: 16px;
+  background: rgba(43,36,32,0.03);
+  border: 2px solid var(--border-light);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 18px;
+  font-family: 'Songti SC', serif;
+  color: var(--bg-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quiz-option:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(212,160,23,0.08);
+}
+
+.quiz-option.correct {
+  border-color: var(--accent);
+  background: rgba(212,160,23,0.15);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.quiz-option.wrong {
+  border-color: var(--vermilion);
+  background: rgba(192,57,43,0.1);
+}
+
+.quiz-feedback {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-family: 'Songti SC', serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fb-correct {
+  background: rgba(212,160,23,0.1);
+  color: var(--accent);
+}
+
+.fb-wrong {
+  background: rgba(192,57,43,0.08);
+  color: var(--vermilion);
+}
+
+/* ========== 白话翻译面板 ========== */
+.detail-btn-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.vernacular-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.vernacular-block h4 {
+  color: var(--bg-dark);
+  font-size: 16px;
+  margin-bottom: 8px;
+  font-family: 'Songti SC', serif;
+}
+
+.vernacular-text {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--accent);
+  padding: 10px 14px;
+  background: rgba(212,160,23,0.06);
+  border-radius: 6px;
+  border-left: 3px solid var(--accent);
+  font-family: 'Songti SC', serif;
+  margin-top: 8px;
+}
+
+.vernacular-line {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.vernacular-line:last-child { border-bottom: none; }
+
+.line-original {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+  font-family: 'Songti SC', serif;
+}
+
+/* ========== 错综互卦 ========== */
+.relations-panel {
+  margin-top: 16px;
+}
+
+.relations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.relation-item {
+  padding: 16px;
+  background: rgba(43,36,32,0.03);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.relation-item h4 {
+  color: var(--bg-dark);
+  font-size: 16px;
+  margin-bottom: 6px;
+  font-family: 'Songti SC', serif;
+}
+
+.relation-explain {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  line-height: 1.5;
+  font-family: 'Songti SC', serif;
+}
+
+.relation-hex { cursor: pointer; }
+
+/* ========== 经典卜例 ========== */
+.example-card {
+  padding: 16px;
+  margin-top: 12px;
+  background: rgba(43,36,32,0.03);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+}
+
+.example-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.example-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--vermilion);
+  font-family: 'Songti SC', serif;
+}
+
+.example-era {
+  font-size: 12px;
+  padding: 2px 8px;
+  background: var(--accent-dim);
+  border-radius: 4px;
+  color: var(--accent);
+}
+
+.example-story {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-primary);
+  font-family: 'Songti SC', serif;
+  margin-bottom: 8px;
+}
+
+.example-lesson {
+  font-size: 13px;
+  color: var(--accent);
+  padding: 8px 12px;
+  background: rgba(212,160,23,0.06);
+  border-radius: 6px;
+  font-family: 'Songti SC', serif;
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 768px) {
+  .progress-stats { grid-template-columns: 1fr 1fr; }
+  .quiz-options { grid-template-columns: 1fr; }
+  .relations-grid { grid-template-columns: 1fr; }
+  .detail-btn-row { flex-direction: column; }
+}

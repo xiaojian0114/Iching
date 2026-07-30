@@ -1,0 +1,52 @@
+{
+  "name": "iching-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "周易64卦学习工具",
+  "author": "18361168407@163.com",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev:backend": "cd backend && python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "build:frontend": "cd frontend && npm run build",
+    "electron:dev": "concurrently \"npm run dev:backend\" \"npm run build:frontend\" \"wait-on http://127.0.0.1:8000/api/health && electron electron/main.js\"",
+    "electron:build": "npm run build:frontend && electron-builder --win"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3",
+    "wait-on": "^7.2.0"
+  },
+  "build": {
+    "appId": "com.iching.app",
+    "productName": "周易64卦学习",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "electron/**/*",
+      "frontend/dist/**/*"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "electron/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "extraResources": [
+      {
+        "from": "dist-backend",
+        "to": "iching-backend"
+      }
+    ]
+  }
+}
