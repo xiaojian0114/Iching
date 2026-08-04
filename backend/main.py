@@ -505,6 +505,168 @@ def get_quiz_reverse():
     }
 
 
+# ========== 占卜历史 ==========
+
+class DivinationHistoryRequest(BaseModel):
+    original_id: int
+    changed_id: int | None = None
+    lines: list
+    changing_lines: list
+    question: str = ""
+
+
+@app.post("/api/divination/history")
+def save_divination_history(req: DivinationHistoryRequest):
+    """保存占卜历史"""
+    import json
+    conn = get_db()
+    conn.execute(
+        """INSERT INTO divination_history
+           (original_id, changed_id, lines, changing_lines, question)
+           VALUES (?, ?, ?, ?, ?)""",
+        (req.original_id, req.changed_id,
+         json.dumps(req.lines), json.dumps(req.changing_lines),
+         req.question)
+    )
+    conn.commit()
+    conn.close()
+    return {"status": "ok"}
+
+
+@app.get("/api/divination/history")
+def list_divination_history(limit: int = 50):
+    """获取占卜历史列表"""
+    conn = get_db()
+    rows = conn.execute(
+        """SELECT d.*, h1.name as original_name, h2.name as changed_name
+           FROM divination_history d
+           LEFT JOIN hexagrams h1 ON d.original_id = h1.id
+           LEFT JOIN hexagrams h2 ON d.changed_id = h2.id
+           ORDER BY d.created_at DESC LIMIT ?""",
+        (limit,)
+    ).fetchall()
+    conn.close()
+    import json
+    result = []
+    for r in rows:
+        d = dict(r)
+        d["lines"] = json.loads(d["lines"])
+        d["changing_lines"] = json.loads(d["changing_lines"])
+        result.append(d)
+    return result
+
+
+@app.delete("/api/divination/history/{record_id}")
+def delete_divination_history(record_id: int):
+    """删除一条占卜历史"""
+    conn = get_db()
+    conn.execute("DELETE FROM divination_history WHERE id = ?", (record_id,))
+    conn.commit()
+    conn.close()
+    return {"status": "ok"}
+
+
+# ========== 个人笔记 ==========
+
+@app.get("/api/notes/{hexagram_id}")
+def get_note(hexagram_id: int):
+    """获取某卦的笔记"""
+    conn = get_db()
+    row = conn.execute(
+        "SELECT * FROM notes WHERE hexagram_id = ? ORDER BY updated_at DESC LIMIT 1",
+        (hexagram_id,)
+    ).fetchone()
+    conn.close()
+    if not row:
+        return {"hexagram_id": hexagram_id, "content": ""}
+    return dict(row)
+
+
+class NoteRequest(BaseModel):
+    content: str = ""
+
+
+@app.post("/api/notes/{hexagram_id}")
+def save_note(hexagram_id: int, req: NoteRequest):
+    """保存/更新某卦的笔记（使用 request body 避免中文被截断）"""
+    conn = get_db()
+    existing = conn.execute(
+        "SELECT id FROM notes WHERE hexagram_id = ?", (hexagram_id,)
+    ).fetchone()
+    if existing:
+        conn.execute(
+            "UPDATE notes SET content = ?, updated_at = CURRENT_TIMESTAMP WHERE hexagram_id = ?",
+            (req.content, hexagram_id)
+        )
+    else:
+        conn.execute(
+            "INSERT INTO notes (hexagram_id, content) VALUES (?, ?)",
+            (hexagram_id, req.content)
+        )
+    conn.commit()
+    conn.close()
+    return {"status": "ok"}
+
+
+@app.get("/api/notes")
+def list_all_notes():
+    """获取所有有笔记的卦"""
+    conn = get_db()
+    rows = conn.execute(
+        """SELECT n.*, h.name as hexagram_name FROM notes n
+           JOIN hexagrams h ON n.hexagram_id = h.id
+           ORDER BY n.updated_at DESC"""
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+@app.delete("/api/notes/{hexagram_id}")
+def delete_note(hexagram_id: int):
+    """删除某卦的笔记"""
+    conn = get_db()
+    conn.execute("DELETE FROM notes WHERE hexagram_id = ?", (hexagram_id,))
+    conn.commit()
+    conn.close()
+    return {"status": "ok"}
+
+
+# ========== 卦象搜索 ==========
+
+@app.get("/api/search/hexagrams")
+def search_hexagrams(q: str):
+    """搜索卦名、卦辞、爻辞"""
+    if not q or not q.strip():
+        raise HTTPException(status_code=400, detail="搜索内容不能为空")
+    keyword = f"%{q.strip()}%"
+    conn = get_db()
+    rows = conn.execute(
+        """SELECT id, name, pinyin, binary, judgment, image,
+                  line1, line2, line3, line4, line5, line6
+           FROM hexagrams
+           WHERE name LIKE ? OR pinyin LIKE ? OR judgment LIKE ?
+              OR image LIKE ? OR line1 LIKE ? OR line2 LIKE ?
+              OR line3 LIKE ? OR line4 LIKE ? OR line5 LIKE ? OR line6 LIKE ?
+           ORDER BY id""",
+        (keyword,) * 10
+    ).fetchall()
+    conn.close()
+
+    results = []
+    for r in rows:
+        d = dict(r)
+        # 标记匹配类型
+        matched = []
+        if q.strip() in d.get("name", ""): matched.append("卦名")
+        if q.strip() in d.get("judgment", ""): matched.append("卦辞")
+        if q.strip() in d.get("image", ""): matched.append("象传")
+        for i in range(1, 7):
+            if q.strip() in d.get(f"line{i}", ""): matched.append(f"爻辞{i}")
+        d["matched"] = matched
+        results.append(d)
+    return {"query": q, "count": len(results), "results": results}
+
+
 # ========== 健康检查 ==========
 
 @app.get("/api/health")

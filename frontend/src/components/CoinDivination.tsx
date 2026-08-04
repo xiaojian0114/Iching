@@ -19,6 +19,7 @@ export default function CoinDivination() {
   const [result, setResult] = useState<DivinationResult | null>(null);
   const [throwing, setThrowing] = useState(false);
   const [currentCoins, setCurrentCoins] = useState<number[]>([0, 0, 0]);
+  const [question, setQuestion] = useState('');
 
   const throwCoins = () => {
     if (throwing || throws.length >= 6) return;
@@ -65,6 +66,14 @@ export default function CoinDivination() {
     try {
       const res = await api.divine(lines, changingLines);
       setResult(res);
+      // 保存到占卜历史
+      api.saveDivinationHistory({
+        original_id: res.original.id,
+        changed_id: res.changed?.id ?? null,
+        lines,
+        changing_lines: changingLines,
+        question,
+      }).catch(() => {});
     } catch (e) {
       console.error(e);
     }
@@ -84,6 +93,18 @@ export default function CoinDivination() {
         <h2>铜钱占卜法</h2>
         <p className="hint">三枚铜钱同时抛掷，看正面(字)数量：<br/>
           ☰ 三正面 = 老阳（变爻）&nbsp; ☱ 两正面 = 少阴 &nbsp; ☱ 一正面 = 少阳 &nbsp; ☰ 零正面 = 老阴（变爻）</p>
+
+        {throws.length === 0 && !result && (
+          <div className="question-input-row">
+            <input
+              type="text"
+              className="search-input"
+              placeholder="所占之事（可选，记录在历史中方便回看）"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+            />
+          </div>
+        )}
 
         {/* 铜钱动画区 */}
         <div className="coin-area">

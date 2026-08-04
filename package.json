@@ -1,6 +1,6 @@
 {
   "name": "iching-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "周易64卦学习工具",
   "author": "18361168407@163.com",
@@ -32,8 +32,18 @@
     ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "icon": "electron/icon.ico"
     },
@@ -48,5 +58,8 @@
         "to": "iching-backend"
       }
     ]
+  },
+  "dependencies": {
+    "electron-window-state": "^5.0.3"
   }
 }

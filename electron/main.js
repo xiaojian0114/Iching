@@ -3,6 +3,7 @@ const { app, BrowserWindow } = require('electron');
 const path = require('path');
 const { spawn } = require('child_process');
 const http = require('http');
+const windowStateKeeper = require('electron-window-state');
 
 let mainWindow = null;
 let backendProcess = null;
@@ -77,16 +78,25 @@ function waitForBackend(callback, retries = 30) {
   check();
 }
 
-// ========== 创建窗口 ==========
+// ========== 创建窗口（带状态记忆） ==========
 function createWindow() {
   if (mainWindow) {
     mainWindow.focus();
     return;
   }
 
+  // 窗口状态记忆
+  const windowState = windowStateKeeper({
+    defaultWidth: 1280,
+    defaultHeight: 800,
+    file: 'window-state.json'
+  });
+
   mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 800,
+    x: windowState.x,
+    y: windowState.y,
+    width: windowState.width,
+    height: windowState.height,
     minWidth: 800,
     minHeight: 600,
     webPreferences: {
@@ -96,8 +106,12 @@ function createWindow() {
     },
     title: '周易64卦学习',
     backgroundColor: '#f0e6d2',
-    show: false
+    show: false,
+    icon: path.join(__dirname, 'icon.ico')
   });
+
+  // 让 windowStateKeeper 跟踪窗口大小和位置变化
+  windowState.manage(mainWindow);
 
   if (process.env.NODE_ENV === 'development' || !app.isPackaged) {
     mainWindow.loadURL('http://localhost:5173');
@@ -141,7 +155,6 @@ app.on('window-all-closed', () => {
 app.on('before-quit', () => {
   if (backendProcess) {
     try {
-      // Windows 下用 taskkill 确保子进程树全部退出
       if (process.platform === 'win32') {
         spawn('taskkill', ['/pid', backendProcess.pid, '/f', '/t']);
       } else {

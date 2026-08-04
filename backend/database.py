@@ -64,6 +64,34 @@ def init_db():
         )
     """)
 
+    # 占卜历史表
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS divination_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            original_id INTEGER NOT NULL,
+            changed_id INTEGER,
+            lines TEXT NOT NULL,
+            changing_lines TEXT NOT NULL,
+            question TEXT,
+            note TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (original_id) REFERENCES hexagrams(id),
+            FOREIGN KEY (changed_id) REFERENCES hexagrams(id)
+        )
+    """)
+
+    # 个人笔记表
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS notes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            hexagram_id INTEGER NOT NULL,
+            content TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (hexagram_id) REFERENCES hexagrams(id)
+        )
+    """)
+
     # 填充八卦
     for t in TRIGRAMS.values():
         cursor.execute("""

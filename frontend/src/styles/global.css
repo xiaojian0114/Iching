@@ -2224,3 +2224,315 @@ body {
   .relations-grid { grid-template-columns: 1fr; }
   .detail-btn-row { flex-direction: column; }
 }
+
+/* ========== 占卜历史 ========== */
+.divination-history {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.simple-hexagram {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.simple-yao.yang { color: var(--vermilion); }
+.simple-yao.yin { color: var(--ink); }
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.history-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  position: relative;
+  transition: var(--transition);
+}
+
+.history-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.history-time {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.history-hexagrams {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.history-hexagram {
+  cursor: pointer;
+  text-align: center;
+}
+
+.history-hexagram:hover .hex-label {
+  color: var(--accent);
+}
+
+.history-arrow {
+  font-size: 24px;
+  color: var(--accent);
+}
+
+.hex-label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  font-family: 'Songti SC', serif;
+  transition: var(--transition);
+}
+
+.history-question {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--text-primary);
+  font-family: 'Songti SC', serif;
+}
+
+.history-changing {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+/* ========== 搜索面板 ========== */
+.search-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-box {
+  display: flex;
+  gap: 10px;
+}
+
+.search-input {
+  flex: 1;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 15px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  outline: none;
+  transition: var(--transition);
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(212,160,23,0.1);
+}
+
+.search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.search-count {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.search-result-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.search-result-card:hover {
+  border-color: var(--accent);
+  transform: translateX(4px);
+}
+
+.result-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.result-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--bg-dark);
+  font-family: 'Songti SC', serif;
+}
+
+.result-pinyin {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.result-judgment {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 6px;
+  font-family: 'Songti SC', serif;
+}
+
+.result-matched {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.match-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  background: rgba(212,160,23,0.12);
+  color: var(--accent);
+  border-radius: 4px;
+  font-family: 'Songti SC', serif;
+}
+
+/* ========== 个人笔记 ========== */
+.note-textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  font-family: 'Songti SC', serif;
+  line-height: 1.7;
+  transition: var(--transition);
+}
+
+.note-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(212,160,23,0.1);
+}
+
+.note-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* ========== 折叠面板 ========== */
+.collapsible {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.collapse-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  cursor: pointer;
+  user-select: none;
+  transition: var(--transition);
+}
+
+.collapse-header:hover {
+  background: rgba(212, 160, 23, 0.05);
+}
+
+.collapse-header h3 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--bg-dark);
+  font-family: 'Songti SC', serif;
+}
+
+.collapse-arrow {
+  font-size: 12px;
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+
+.collapse-arrow.open {
+  transform: rotate(0deg);
+}
+
+.collapse-body {
+  padding: 0 20px 16px;
+}
+
+/* ========== 子Tab ========== */
+.sub-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.sub-tab {
+  padding: 8px 18px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  transition: var(--transition);
+  font-family: 'Songti SC', serif;
+}
+
+.sub-tab:hover {
+  color: var(--accent);
+}
+
+.sub-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: bold;
+}
+
+/* ========== 问事输入框 ========== */
+.question-input-row {
+  margin: 12px 0;
+}
+
+/* ========== 可点击卦象 ========== */
+.relation-hex.clickable {
+  cursor: pointer;
+  transition: var(--transition);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.relation-hex.clickable:hover {
+  background: rgba(212, 160, 23, 0.08);
+  transform: scale(1.05);
+}
+
+.change-card {
+  transition: var(--transition);
+}
+
+.change-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+}

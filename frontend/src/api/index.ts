@@ -106,4 +106,42 @@ export const api = {
 
   getQuizReverse: () =>
     fetchJSON<any>(`${BASE}/quiz/reverse`),
+
+  // ========== 占卜历史 ==========
+
+  saveDivinationHistory: (data: {original_id:number; changed_id:number|null; lines:number[]; changing_lines:number[]; question:string}) =>
+    fetchJSON<{status:string}>(`${BASE}/divination/history`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    }),
+
+  listDivinationHistory: (limit: number = 50) =>
+    fetchJSON<any[]>(`${BASE}/divination/history?limit=${limit}`),
+
+  deleteDivinationHistory: (id: number) =>
+    fetchJSON<{status:string}>(`${BASE}/divination/history/${id}`, { method: 'DELETE' }),
+
+  // ========== 个人笔记 ==========
+
+  getNote: (hexagramId: number) =>
+    fetchJSON<{hexagram_id:number; content:string}>(`${BASE}/notes/${hexagramId}`),
+
+  saveNote: (hexagramId: number, content: string) =>
+    fetchJSON<{status:string}>(`${BASE}/notes/${hexagramId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content }),
+    }),
+
+  deleteNote: (hexagramId: number) =>
+    fetchJSON<{status:string}>(`${BASE}/notes/${hexagramId}`, { method: 'DELETE' }),
+
+  listAllNotes: () =>
+    fetchJSON<any[]>(`${BASE}/notes`),
+
+  // ========== 卦象搜索 ==========
+
+  searchHexagrams: (q: string) =>
+    fetchJSON<{query:string; count:number; results:any[]}>(`${BASE}/search/hexagrams?q=${encodeURIComponent(q)}`),
 };

@@ -1,4 +1,4 @@
-// 卦象详情 - 卦辞、爻辞、变卦展示 + 结构化解读 + 白话翻译 + 错综互卦 + 经典卜例
+// 卦象详情 - 折叠面板 + 错综互卦跳转 + 笔记
 import { useState, useEffect } from 'react';
 import type { Hexagram, ChangeInfo } from '../types';
 import { api } from '../api';
@@ -7,6 +7,7 @@ import HexagramDisplay from './HexagramDisplay';
 interface Props {
   hexagram: Hexagram;
   changingLines?: number[];
+  onSelectHexagram?: (h: Hexagram) => void;
 }
 
 interface Interpretation {
@@ -18,29 +19,41 @@ interface Interpretation {
   summary: string;
 }
 
-export default function HexagramDetail({ hexagram, changingLines = [] }: Props) {
+// 可折叠区块
+function Collapsible({ title, badge, defaultOpen, children }: { title: string; badge?: string; defaultOpen?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(!!defaultOpen);
+  return (
+    <div className="detail-section collapsible">
+      <div className="collapse-header" onClick={() => setOpen(!open)}>
+        <h3>{title} {badge && <span className="badge">{badge}</span>}</h3>
+        <span className={`collapse-arrow ${open ? 'open' : ''}`}>{open ? '▼' : '▶'}</span>
+      </div>
+      {open && <div className="collapse-body">{children}</div>}
+    </div>
+  );
+}
+
+export default function HexagramDetail({ hexagram, changingLines = [], onSelectHexagram }: Props) {
   const [changes, setChanges] = useState<ChangeInfo[]>([]);
   const [activeLine, setActiveLine] = useState<number | null>(null);
   const [searchResults, setSearchResults] = useState<{title:string;abstract:string;url:string}[]>([]);
   const [searching, setSearching] = useState(false);
   const [interpret, setInterpret] = useState<Interpretation | null>(null);
-  const [showInterpret, setShowInterpret] = useState(false);
   const [vernacular, setVernacular] = useState<any>(null);
-  const [showVernacular, setShowVernacular] = useState(false);
   const [relations, setRelations] = useState<any>(null);
-  const [showRelations, setShowRelations] = useState(false);
   const [examples, setExamples] = useState<any[]>([]);
+  const [noteContent, setNoteContent] = useState('');
+  const [noteSaved, setNoteSaved] = useState(false);
 
   useEffect(() => {
     api.getChanges(hexagram.id).then(data => setChanges(data.changes)).catch(() => {});
     api.addStudyLog(hexagram.id, 'view').catch(() => {});
     api.getHexagramExamples(hexagram.id).then(setExamples).catch(() => {});
+    api.getNote(hexagram.id).then(data => { setNoteContent(data.content || ''); setNoteSaved(false); }).catch(() => {});
     setInterpret(null);
-    setShowInterpret(false);
     setVernacular(null);
-    setShowVernacular(false);
     setRelations(null);
-    setShowRelations(false);
+    setSearchResults([]);
   }, [hexagram.id]);
 
   const lineLabels = ['初', '二', '三', '四', '五', '上'];
@@ -57,37 +70,47 @@ export default function HexagramDetail({ hexagram, changingLines = [] }: Props) 
     try {
       const data = await api.searchInterpretation(hexagram.name, lineText);
       setSearchResults(data.results);
-    } catch {
-      setSearchResults([]);
-    }
+    } catch { setSearchResults([]); }
     setSearching(false);
   };
 
   const handleInterpret = async () => {
-    if (interpret) { setShowInterpret(!showInterpret); return; }
-    try {
-      const data = await api.getHexagramInterpretation(hexagram.id);
-      setInterpret(data);
-      setShowInterpret(true);
-    } catch { setShowInterpret(false); }
+    if (interpret) return;
+    try { setInterpret(await api.getHexagramInterpretation(hexagram.id)); } catch {}
   };
 
   const handleVernacular = async () => {
-    if (vernacular) { setShowVernacular(!showVernacular); return; }
-    try {
-      const data = await api.getVernacular(hexagram.id);
-      setVernacular(data);
-      setShowVernacular(true);
-    } catch { setShowVernacular(false); }
+    if (vernacular) return;
+    try { setVernacular(await api.getVernacular(hexagram.id)); } catch {}
   };
 
   const handleRelations = async () => {
-    if (relations) { setShowRelations(!showRelations); return; }
+    if (relations) return;
+    try { setRelations(await api.getRelations(hexagram.id)); } catch {}
+  };
+
+  const handleSaveNote = async () => {
     try {
-      const data = await api.getRelations(hexagram.id);
-      setRelations(data);
-      setShowRelations(true);
-    } catch { setShowRelations(false); }
+      await api.saveNote(hexagram.id, noteContent);
+      setNoteSaved(true);
+      setTimeout(() => setNoteSaved(false), 2000);
+    } catch (e) { console.error(e); }
+  };
+
+  const handleDeleteNote = async () => {
+    try {
+      await api.deleteNote(hexagram.id);
+      setNoteContent('');
+      setNoteSaved(false);
+    } catch (e) { console.error(e); }
+  };
+
+  const jumpToHexagram = async (id: number) => {
+    if (!onSelectHexagram) return;
+    try {
+      const h = await api.getHexagram(id);
+      onSelectHexagram(h);
+    } catch (e) { console.error(e); }
   };
 
   return (
@@ -104,22 +127,42 @@ export default function HexagramDetail({ hexagram, changingLines = [] }: Props) 
         })()}
       </div>
 
-      {/* 结构化解读 */}
-      <div className="detail-section">
-        <h3>卦象总览</h3>
-        <div className="detail-btn-row">
-          <button className="search-btn" onClick={handleInterpret}>
-            {showInterpret ? '收起解读' : '📖 结构化解读'}
-          </button>
-          <button className="search-btn" onClick={handleVernacular}>
-            {showVernacular ? '收起白话' : '📝 白话翻译'}
-          </button>
-          <button className="search-btn" onClick={handleRelations}>
-            {showRelations ? '收起卦象关系' : '🔄 错综互卦'}
-          </button>
-        </div>
+      <Collapsible title="卦辞" defaultOpen>
+        <p className="judgment-text">{hexagram.judgment}</p>
+        <button className="search-btn" onClick={() => handleSearch('')}>🔍 联网验证卦辞</button>
+      </Collapsible>
 
-        {showInterpret && interpret && (
+      <Collapsible title="大象传" defaultOpen>
+        <p className="image-text">{hexagram.image}</p>
+      </Collapsible>
+
+      <Collapsible title="爻辞" badge={changingLines.length > 0 ? `变爻: ${changingLines.map(l => lineLabels[l]).join('、')}` : undefined} defaultOpen>
+        <div className="line-texts">
+          {hexagram.line_texts.map((text, i) => {
+            const displayIdx = 5 - i;
+            const isChanging = changingLines.includes(displayIdx);
+            return (
+              <div
+                key={i}
+                className={`line-text-row ${isChanging ? 'line-changing' : ''} ${activeLine === i ? 'line-active' : ''}`}
+                onClick={() => { setActiveLine(i); handleSearch(text); }}
+              >
+                <span className="line-name">{lineNames[i]}</span>
+                <span className="line-content">{text}</span>
+                {isChanging && <span className="changing-badge">变</span>}
+              </div>
+            );
+          })}
+        </div>
+        <p className="hint">💡 点击任意爻辞可联网搜索解读</p>
+      </Collapsible>
+
+      <Collapsible title="结构化解读" defaultOpen={false}>
+        <div className="detail-btn-row">
+          <button className="search-btn" onClick={handleInterpret}>📖 加载解读</button>
+          <button className="search-btn" onClick={handleVernacular}>📝 加载白话</button>
+        </div>
+        {interpret && (
           <div className="interpret-panel">
             <p className="interpret-summary">{interpret.summary}</p>
             <div className="interpret-sub">
@@ -129,19 +172,17 @@ export default function HexagramDetail({ hexagram, changingLines = [] }: Props) 
                   <span className="trigram-pair-label">下卦（内卦）</span>
                   <span className="trigram-pair-name">{interpret.lower_trigram_detail.name} · {interpret.lower_trigram_detail.nature}</span>
                   <p>{interpret.lower_trigram_detail.description}</p>
-                  <p className="trigram-pair-info">属性：{interpret.lower_trigram_detail.attribute} | 五行：{interpret.lower_trigram_detail.element} | 方位：{interpret.lower_trigram_detail.direction}</p>
                 </div>
                 <div className="trigram-pair-item">
                   <span className="trigram-pair-label">上卦（外卦）</span>
                   <span className="trigram-pair-name">{interpret.upper_trigram_detail.name} · {interpret.upper_trigram_detail.nature}</span>
                   <p>{interpret.upper_trigram_detail.description}</p>
-                  <p className="trigram-pair-info">属性：{interpret.upper_trigram_detail.attribute} | 五行：{interpret.upper_trigram_detail.element} | 方位：{interpret.upper_trigram_detail.direction}</p>
                 </div>
               </div>
             </div>
             {interpret.judgment_keywords.length > 0 && (
               <div className="interpret-sub">
-                <h4>卦辞关键词解析</h4>
+                <h4>卦辞关键词</h4>
                 <div className="interpret-keywords">
                   {interpret.judgment_keywords.map((k, i) => (
                     <span key={i} className="interpret-keyword">{k.word} = {k.meaning}</span>
@@ -163,19 +204,12 @@ export default function HexagramDetail({ hexagram, changingLines = [] }: Props) 
             </div>
           </div>
         )}
-
-        {/* 白话翻译 */}
-        {showVernacular && vernacular && (
+        {vernacular && (
           <div className="vernacular-panel">
             <div className="vernacular-block">
               <h4>卦辞白话</h4>
               <p className="judgment-text">{hexagram.judgment}</p>
               <p className="vernacular-text">{vernacular.judgment}</p>
-            </div>
-            <div className="vernacular-block">
-              <h4>大象传白话</h4>
-              <p className="image-text">{hexagram.image}</p>
-              <p className="vernacular-text">{vernacular.image}</p>
             </div>
             <div className="vernacular-block">
               <h4>爻辞白话</h4>
@@ -191,16 +225,20 @@ export default function HexagramDetail({ hexagram, changingLines = [] }: Props) 
             </div>
           </div>
         )}
+      </Collapsible>
 
-        {/* 错综互卦 */}
-        {showRelations && relations && (
+      <Collapsible title="错综互卦" defaultOpen={false}>
+        <div className="detail-btn-row">
+          <button className="search-btn" onClick={handleRelations}>🔄 加载卦象关系</button>
+        </div>
+        {relations && (
           <div className="relations-panel">
             <div className="relations-grid">
               <div className="relation-item">
                 <h4>错卦（阴阳全反）</h4>
                 <p className="relation-explain">将本卦所有爻阴阳互换。代表从反面看问题。</p>
                 {relations.cuogua ? (
-                  <div className="relation-hex" onClick={() => window.location.reload()}>
+                  <div className="relation-hex clickable" onClick={() => jumpToHexagram(relations.cuogua.id)}>
                     <HexagramDisplay hexagram={relations.cuogua} label="错卦" />
                   </div>
                 ) : <p>无</p>}
@@ -209,63 +247,31 @@ export default function HexagramDetail({ hexagram, changingLines = [] }: Props) 
                 <h4>综卦（上下颠倒）</h4>
                 <p className="relation-explain">将本卦上下翻转。代表换个角度看待同一事物。</p>
                 {relations.zonggua ? (
-                  <HexagramDisplay hexagram={relations.zonggua} label="综卦" />
+                  <div className="relation-hex clickable" onClick={() => jumpToHexagram(relations.zonggua.id)}>
+                    <HexagramDisplay hexagram={relations.zonggua} label="综卦" />
+                  </div>
                 ) : <p>无</p>}
               </div>
               <div className="relation-item">
                 <h4>互卦（内在之卦）</h4>
                 <p className="relation-explain">取2-3-4爻和3-4-5爻组成新卦。揭示事物内在趋势。</p>
                 {relations.hugua ? (
-                  <HexagramDisplay hexagram={relations.hugua} label="互卦" />
+                  <div className="relation-hex clickable" onClick={() => jumpToHexagram(relations.hugua.id)}>
+                    <HexagramDisplay hexagram={relations.hugua} label="互卦" />
+                  </div>
                 ) : <p>无</p>}
               </div>
             </div>
           </div>
         )}
-      </div>
+      </Collapsible>
 
-      <div className="detail-section">
-        <h3>卦辞</h3>
-        <p className="judgment-text">{hexagram.judgment}</p>
-        {vernacular && showVernacular && <p className="vernacular-text">{vernacular.judgment}</p>}
-        <button className="search-btn" onClick={() => handleSearch('')}>🔍 联网验证卦辞</button>
-      </div>
-
-      <div className="detail-section">
-        <h3>大象传</h3>
-        <p className="image-text">{hexagram.image}</p>
-      </div>
-
-      <div className="detail-section">
-        <h3>爻辞 {changingLines.length > 0 && <span className="badge">变爻: {changingLines.map(l => lineLabels[l]).join('、')}</span>}</h3>
-        <div className="line-texts">
-          {hexagram.line_texts.map((text, i) => {
-            const displayIdx = 5 - i;
-            const isChanging = changingLines.includes(displayIdx);
-            return (
-              <div
-                key={i}
-                className={`line-text-row ${isChanging ? 'line-changing' : ''} ${activeLine === i ? 'line-active' : ''}`}
-                onClick={() => { setActiveLine(i); handleSearch(text); }}
-              >
-                <span className="line-name">{lineNames[i]}</span>
-                <span className="line-content">{text}</span>
-                {isChanging && <span className="changing-badge">变</span>}
-              </div>
-            );
-          })}
-        </div>
-        <p className="hint">💡 点击任意爻辞可联网搜索解读</p>
-      </div>
-
-      {/* 变卦列表 */}
-      <div className="detail-section">
-        <h3>六爻变卦一览</h3>
+      <Collapsible title="六爻变卦一览" defaultOpen={false}>
         <div className="changes-grid">
           {changes.map((c, i) => {
             const isChanging = changingLines.includes(c.changing_line);
             return (
-              <div key={i} className={`change-card ${isChanging ? 'change-active' : ''}`}>
+              <div key={i} className={`change-card ${isChanging ? 'change-active' : ''}`} onClick={() => jumpToHexagram(c.changed_hexagram.id)} style={{cursor: 'pointer'}}>
                 <div className="change-line-label">{lineLabels[c.changing_line]}爻变</div>
                 <div className="change-name">{c.changed_hexagram.name}</div>
                 <div className="change-judgment">{c.changed_hexagram.judgment.substring(0, 20)}...</div>
@@ -273,12 +279,10 @@ export default function HexagramDetail({ hexagram, changingLines = [] }: Props) 
             );
           })}
         </div>
-      </div>
+      </Collapsible>
 
-      {/* 经典卜例 */}
       {examples.length > 0 && (
-        <div className="detail-section">
-          <h3>经典卜例</h3>
+        <Collapsible title="经典卜例" defaultOpen={false}>
           {examples.map((e, i) => (
             <div key={i} className="example-card">
               <div className="example-header">
@@ -289,13 +293,30 @@ export default function HexagramDetail({ hexagram, changingLines = [] }: Props) 
               <p className="example-lesson">💡 {e.lesson}</p>
             </div>
           ))}
-        </div>
+        </Collapsible>
       )}
 
-      {/* 搜索结果 */}
+      <Collapsible title="📒 个人笔记" defaultOpen>
+        <p className="hint">记录你对此卦的理解和感悟，保存后下次打开还在</p>
+        <textarea
+          className="note-textarea"
+          placeholder={`写下你对${hexagram.name}卦的理解...`}
+          value={noteContent}
+          onChange={(e) => setNoteContent(e.target.value)}
+          rows={4}
+        />
+        <div className="note-actions">
+          <button className="btn-primary" onClick={handleSaveNote}>
+            {noteSaved ? '✅ 已保存' : '保存笔记'}
+          </button>
+          {noteContent && (
+            <button className="btn-delete" onClick={handleDeleteNote}>删除</button>
+          )}
+        </div>
+      </Collapsible>
+
       {(searching || searchResults.length > 0) && (
-        <div className="detail-section">
-          <h3>联网验证结果</h3>
+        <Collapsible title="联网验证结果" defaultOpen>
           {searching && <p className="searching">搜索中...</p>}
           {searchResults.map((r, i) => (
             <div key={i} className="search-result-item">
@@ -305,7 +326,7 @@ export default function HexagramDetail({ hexagram, changingLines = [] }: Props) 
             </div>
           ))}
           {searchResults.length === 0 && !searching && <p>暂无结果</p>}
-        </div>
+        </Collapsible>
       )}
     </div>
   );

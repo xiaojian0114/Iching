@@ -1,6 +1,6 @@
 # 周易64卦学习工具
 
-帮助新手系统学习周易64卦的桌面应用，支持本卦、变卦、错综互卦、白话翻译、铜钱占卜、测验模式等。
+帮助新手系统学习周易64卦的桌面应用，支持本卦、变卦、错综互卦、白话翻译、铜钱占卜、占卜历史、个人笔记、测验模式等。
 
 ## 功能一览
 
@@ -8,12 +8,11 @@
 |------|------|
 | 每日一卦 | 根据日期自动推一卦，附白话卦辞 |
 | 入门引导 | 8步教学：阴阳爻 -> 八卦 -> 64卦结构 -> 卦辞爻辞 -> 变卦原理 -> 占断方法 |
-| 浏览卦象 | 64卦列表，点击进入详解 |
-| 手动排卦 | 手动选6爻+变爻，查看本卦与变卦 |
-| 铜钱占卜 | 三枚铜钱动画抛掷，六次得一卦，传统起卦法 |
+| 浏览搜索 | 64卦列表 + 全文搜索（卦名/卦辞/爻辞），搜索结果标注匹配类型 |
+| 占卜 | 铜钱占卜（三枚铜钱动画抛掷）+ 手动排卦，支持"所占之事"记录 |
+| 占卜历史 | 所有占卜结果自动保存，可回看本卦/变卦/问事/时间，可删除 |
 | 测验模式 | 看卦象猜卦名 / 看卦名猜卦象，反向记忆 |
-| 卦象详解 | 卦辞爻辞、结构化解读、白话翻译、错综互卦、经典卜例、联网搜索验证 |
-| 学习进度 | 进度条统计已浏览/已占卜卦数 |
+| 卦象详解 | 折叠面板：卦辞/爻辞/结构化解读/白话翻译/错综互卦（可点击跳转）/变卦/经典卜例/个人笔记/联网验证 |
 
 ## 技术栈
 
@@ -21,6 +20,7 @@
 - **后端**: Python FastAPI + SQLite
 - **桌面打包**: Electron 31 + electron-builder 24
 - **后端打包**: PyInstaller（将 Python 后端打包为独立 exe）
+- **窗口状态记忆**: electron-window-state
 - **联网搜索**: 后端调用搜索 API 验证卦辞爻辞内容
 
 ## 目录结构
@@ -28,34 +28,38 @@
 ```
 iching-app/
 ├── backend/                 # Python FastAPI 后端源码
-│   ├── main.py              # API 入口（卦象/占卜/知识库/测验等路由）
-│   ├── database.py          # SQLite 初始化与数据填充
+│   ├── main.py              # API 入口
+│   ├── database.py          # SQLite 初始化（含占卜历史表/笔记表）
 │   ├── data/
-│   │   ├── hexagrams_data.py # 64卦完整数据（名称/卦辞/爻辞/二进制编码/错综互卦计算）
-│   │   ├── knowledge.py      # 八卦详解/爻位含义/阴阳爻知识/学习步骤
+│   │   ├── hexagrams_data.py # 64卦数据 + 错综互卦计算
+│   │   ├── knowledge.py      # 八卦详解/学习步骤/爻位含义
 │   │   └── vernacular.py     # 64卦白话翻译 + 经典卜例
-│   ├── routers/
-│   │   └── search.py         # 联网搜索路由
-│   └── requirements.txt      # fastapi, uvicorn, pydantic
+│   ├── routers/search.py     # 联网搜索路由
+│   └── requirements.txt
 ├── frontend/                # React 前端源码
 │   ├── src/
-│   │   ├── components/       # HexagramDisplay, HexagramDetail, DivinationPanel,
-│   │   │                    # CoinDivination, LearningGuide, DailyHexagram, QuizMode, HexagramList
-│   │   ├── api/index.ts     # API 封装（自动适配开发/打包环境）
-│   │   ├── types.ts         # TypeScript 类型定义
-│   │   ├── styles/global.css # 道教古朴风格全局样式
-│   │   ├── App.tsx          # 主应用（7个Tab）
-│   │   └── main.tsx         # React 入口
-│   ├── vite.config.ts       # Vite 配置（base: './' 适配 Electron file:// 协议）
-│   └── package.json
-├── electron/                # Electron 主进程
-│   ├── main.js              # 主进程（单实例锁/后端启动/窗口管理）
-│   └── preload.js           # 预加载脚本
-├── dist-backend/            # PyInstaller 打包的后端 exe（electron-builder 引用）
-├── dist-electron/           # Electron 打包产物输出目录
+│   │   ├── components/       # HexagramDisplay, HexagramDetail(折叠面板),
+│   │   │                    # DivinationPanel, CoinDivination, LearningGuide,
+│   │   │                    # DailyHexagram, QuizMode, DivinationHistory, SearchPanel
+│   │   ├── api/index.ts     # API 封装（自动适配 file:// 环境）
+│   │   ├── types.ts
+│   │   ├── styles/global.css # 道教古朴风格
+│   │   ├── App.tsx          # 主应用（6+1个Tab，含子Tab）
+│   │   └── main.tsx
+│   └── vite.config.ts       # base: './' 适配 Electron
+├── electron/
+│   ├── main.js              # 主进程（单实例锁/后端启动/窗口状态记忆/图标）
+│   ├── preload.js
+│   └── icon.ico             # 太极风格应用图标
+├── dist-backend/            # PyInstaller 打包的后端 exe
+├── dist-electron/           # Electron 打包产物
 ├── start-backend.bat        # 开发用：启动后端
 ├── start-frontend.bat       # 开发用：启动前端
-└── package.json             # 根配置（electron:build 脚本）
+├── .gitignore
+├── LICENSE                  # MIT
+├── README.md
+├── RELEASE_NOTES.md
+└── package.json             # v1.0.1
 ```
 
 ## 开发模式（Web 端调试）
@@ -102,8 +106,8 @@ npm run electron:build
 ```
 
 产物在 `dist-electron/` 下：
-- `周易64卦学习 Setup 1.0.0.exe` — 安装版
-- `周易64卦学习 1.0.0.exe` — 免安装版
+- `周易64卦学习 Setup 1.0.1.exe` - 安装版
+- `周易64卦学习 1.0.1.exe` - 免安装版
 
 ## 配色方案
 

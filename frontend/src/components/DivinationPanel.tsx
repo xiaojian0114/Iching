@@ -15,6 +15,7 @@ export default function DivinationPanel() {
   const [result, setResult] = useState<DivinationResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [question, setQuestion] = useState('');
 
   const toggleLine = (i: number) => {
     const newLines = [...lines];
@@ -36,6 +37,14 @@ export default function DivinationPanel() {
     try {
       const res = await api.divine(lines, changingLines);
       setResult(res);
+      // 保存到占卜历史
+      api.saveDivinationHistory({
+        original_id: res.original.id,
+        changed_id: res.changed?.id ?? null,
+        lines,
+        changing_lines: changingLines,
+        question,
+      }).catch(() => {});
     } catch (e: any) {
       setError(e.message || '占卜失败');
     }
@@ -61,6 +70,18 @@ export default function DivinationPanel() {
       <div className="divine-controls">
         <h2>手动排卦</h2>
         <p className="hint">点击爻线切换阴阳，点击右侧按钮标记变爻</p>
+
+        {!result && (
+          <div className="question-input-row">
+            <input
+              type="text"
+              className="search-input"
+              placeholder="所占之事（可选，记录在历史中方便回看）"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+            />
+          </div>
+        )}
 
         <div className="divine-lines">
           {displayLines.map(({ value, originalIndex }, i) => (
